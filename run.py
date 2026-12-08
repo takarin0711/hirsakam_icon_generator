@@ -8,6 +8,7 @@ import sys
 import os
 import time
 import signal
+import socket
 from pathlib import Path
 # 統一された環境変数ファイルを読み込み
 def load_env_file():
@@ -28,6 +29,40 @@ def load_env_file():
             print(f"⚠️ 環境変数ファイル読み込みエラー: {e}")
     else:
         print(f"📄 環境変数ファイルが見つかりません: {env_path} (デフォルト設定を使用)")
+
+def is_port_in_use(port):
+    """ポートが使用中か確認"""
+    with socket.socket(socket.AF_INET, socket.SOCK_STREAM) as s:
+        return s.connect_ex(('localhost', port)) == 0
+
+def kill_port(port):
+    """指定ポートを使用しているプロセスを終了"""
+    try:
+        result = subprocess.run(
+            ["lsof", "-ti", f":{port}"],
+            capture_output=True, text=True
+        )
+        pids = result.stdout.strip().split()
+        if pids:
+            for pid in pids:
+                try:
+                    os.kill(int(pid), signal.SIGTERM)
+                except (ProcessLookupError, ValueError):
+                    pass
+            time.sleep(1)
+            # まだ残っていればSIGKILL
+            result2 = subprocess.run(
+                ["lsof", "-ti", f":{port}"],
+                capture_output=True, text=True
+            )
+            for pid in result2.stdout.strip().split():
+                try:
+                    os.kill(int(pid), signal.SIGKILL)
+                except (ProcessLookupError, ValueError):
+                    pass
+            print(f"🔪 ポート {port} のプロセスを終了しました")
+    except Exception as e:
+        print(f"⚠️ ポート {port} の解放に失敗: {e}")
 
 def setup_environment():
     """環境変数を設定"""
@@ -66,10 +101,15 @@ def run_backend():
     """バックエンドサーバーを起動"""
     backend_dir = Path(__file__).parent / "backend"
     env = setup_environment()
-    
+
     # 必要なディレクトリを作成
     os.makedirs("output", exist_ok=True)
     os.makedirs("temp_uploads", exist_ok=True)
+
+    # ポート競合を解消
+    if is_port_in_use(8000):
+        print("⚠️  ポート 8000 が使用中です。既存プロセスを終了します...")
+        kill_port(8000)
     
     # 仮想環境のアクティベート
     venv_path = Path(__file__).parent / "venv"
@@ -116,7 +156,12 @@ def run_frontend():
     """フロントエンドサーバーを起動"""
     frontend_dir = Path(__file__).parent / "frontend"
     env = setup_environment()
-    
+
+    # ポート競合を解消
+    if is_port_in_use(3000):
+        print("⚠️  ポート 3000 が使用中です。既存プロセスを終了します...")
+        kill_port(3000)
+
     print("🎨 フロントエンドサーバーを起動中...")
     print(f"📂 Working directory: {frontend_dir}")
     
@@ -146,12 +191,18 @@ def run_both():
     """バックエンドとフロントエンドを同時起動"""
     print("🐱 Hirsakam Icon Generator を起動しています...")
     print("=" * 50)
-    
+
     env = setup_environment()
-    
+
     # 必要なディレクトリを作成
     os.makedirs("output", exist_ok=True)
     os.makedirs("temp_uploads", exist_ok=True)
+
+    # ポート競合を解消
+    for port in [8000, 3000]:
+        if is_port_in_use(port):
+            print(f"⚠️  ポート {port} が使用中です。既存プロセスを終了します...")
+            kill_port(port)
     
     backend_dir = Path(__file__).parent / "backend"
     frontend_dir = Path(__file__).parent / "frontend"
