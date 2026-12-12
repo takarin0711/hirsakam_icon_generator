@@ -1,8 +1,10 @@
-fastapi>=0.104.1
-uvicorn>=0.24.0
-python-multipart>=0.0.6
-Pillow>=10.0.0
-requests>=2.31.0
-emoji>=2.8.0
-rembg>=2.0.67
-onnxruntime>=1.22.0
+# Python 3.12+ が必要（rembg 2.0.92 以降の要件）
+fastapi>=0.168.0
+uvicorn>=0.56.0
+python-multipart>=0.0.34
+# get_flattened_data() は Pillow 12.1 で追加
+Pillow>=12.1.0
+requests>=2.34.2
+emoji>=2.16.0
+rembg>=2.0.92
+onnxruntime>=1.32.0

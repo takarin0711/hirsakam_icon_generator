@@ -130,11 +130,6 @@ class HirsakamGenerator:
                     if os.path.exists(font_path):
                         print(f"絵文字フォント見つかりました: {font_path}")
                         font = ImageFont.truetype(font_path, font_size)
-                        # フォントのエンコーディングを確認
-                        try:
-                            font.getsize("test")  # テスト文字列でフォントが使用可能か確認
-                        except:
-                            pass
                         return font
                 except Exception as e:
                     continue
@@ -154,11 +149,6 @@ class HirsakamGenerator:
                 if os.path.exists(font_path):
                     print(f"テキストフォント見つかりました: {font_path}")
                     font = ImageFont.truetype(font_path, font_size)
-                    # フォントのエンコーディングを確認
-                    try:
-                        font.getsize("test")  # テスト文字列でフォントが使用可能か確認
-                    except:
-                        pass
                     return font
             except Exception as e:
                 continue
@@ -277,7 +267,7 @@ class HirsakamGenerator:
             print(f"{element_type}回転完了: {adjusted_rotation}度")
         
         if flip_horizontal:
-            image = image.transpose(Image.FLIP_LEFT_RIGHT)
+            image = image.transpose(Image.Transpose.FLIP_LEFT_RIGHT)
             print(f"{element_type}左右反転完了")
         
         return image
@@ -440,7 +430,7 @@ class HirsakamGenerator:
                     print(f"RGBAモードに変換: {emoji_img.mode}")
                 
                 # 透明性の処理（背景を透明にする）
-                emoji_array = list(emoji_img.getdata())
+                emoji_array = list(emoji_img.get_flattened_data())
                 cleaned_data = []
                 
                 # 最も多い透明ピクセルの色を背景色として検出
@@ -480,7 +470,7 @@ class HirsakamGenerator:
                 emoji_img = emoji_img.resize((size, size), Image.Resampling.LANCZOS)
                 
                 # リサイズ後に再度透明性を修正（リサイズで中間値が生じるため）
-                resized_array = list(emoji_img.getdata())
+                resized_array = list(emoji_img.get_flattened_data())
                 final_data = []
                 
                 for pixel in resized_array:
@@ -496,7 +486,7 @@ class HirsakamGenerator:
                 
                 # 最終的な透明性確認
                 alpha = emoji_img.split()[-1]
-                alpha_values = set(alpha.getdata())
+                alpha_values = set(alpha.get_flattened_data())
                 print(f"処理後アルファ値: {alpha_values}")
                 
                 return emoji_img
