@@ -4,9 +4,9 @@
 Hirsakam Icon Generator - 猫の画像にテキスト、絵文字、描画、複数オーバーレイ画像を追加するWebアプリケーション。ガチャ機能、Slack連携、高度なレイヤー管理機能を搭載。
 
 ## 技術スタック
-- **フロントエンド**: React, HTML5 Canvas, dom-to-image
+- **フロントエンド**: React 19, Vite, Vitest, HTML5 Canvas, html-to-image
 - **バックエンド**: FastAPI (Python), Pillow, rembg
-- **依存関係**: Node.js, Python 3.10+
+- **依存関係**: Node.js 22.12+, Python 3.12+
 
 ## ディレクトリ構造
 ```
@@ -34,7 +34,7 @@ python3 run.py frontend   # フロントエンドのみ
 ### 依存関係のインストール
 ```bash
 # バックエンド
-cd backend && source venv/bin/activate && pip install -r requirements.txt
+source venv/bin/activate && pip install -r backend/requirements.txt  # run.py はルートの venv/ を使用
 
 # フロントエンド
 cd frontend && npm install
@@ -42,6 +42,9 @@ cd frontend && npm install
 
 ### テスト・デバッグ
 ```bash
+# フロントエンドテスト（Vitest）
+cd frontend && npm test
+
 # バックエンドAPI確認
 curl http://localhost:8000/
 
@@ -73,9 +76,10 @@ SLACK_DEFAULT_CHANNEL=#tmp-hirsakam-icon-generator
 ## 重要なファイル
 
 ### フロントエンド
-- `frontend/src/App.js` - メインアプリケーション
+- `frontend/src/App.jsx` - メインアプリケーション
 - `frontend/src/App.css` - スタイル定義
 - `frontend/package.json` - Node.js依存関係
+- `frontend/vite.config.js` - Vite / Vitest 設定（SERVER_URL 等をビルド時に埋め込み）
 
 ### バックエンド
 - `backend/app.py` - FastAPI Web API
@@ -91,9 +95,9 @@ SLACK_DEFAULT_CHANNEL=#tmp-hirsakam-icon-generator
 
 ### よくある問題
 1. **ポート競合**: `lsof -i :3000` または `lsof -i :8000` でプロセス確認
-2. **依存関係エラー**: 仮想環境を再作成 `rm -rf backend/venv && python3 -m venv backend/venv`
+2. **依存関係エラー**: 仮想環境を再作成 `rm -rf venv && python3.13 -m venv venv`
 3. **Slack送信エラー**: `env/.env` ファイルのSLACK_WEBHOOK_URL設定を確認
-4. **スクリーンショット品質**: dom-to-imageライブラリ使用、html2canvasから変更済み
+4. **スクリーンショット品質**: html-to-imageライブラリ使用（保守終了した dom-to-image から移行済み）
 
 ### デバッグ方法
 - ブラウザのDevToolsコンソールでフロントエンドエラー確認
@@ -115,7 +119,7 @@ SLACK_DEFAULT_CHANNEL=#tmp-hirsakam-icon-generator
 - **Slack連携**: ガチャ結果、生成画像のSlack共有
 
 ### ✅ 技術的改善
-- **画像品質改善**: dom-to-imageライブラリ採用で高品質スクリーンショット
+- **画像品質改善**: html-to-imageライブラリ採用で高品質スクリーンショット
 - **環境変数統一**: env/.envファイルで設定一元管理
 - **自動画像圧縮**: アップロード時の自動リサイズ&品質最適化
 
@@ -138,8 +142,8 @@ SLACK_DEFAULT_CHANNEL=#tmp-hirsakam-icon-generator
 - **Slack連携**: ガチャ結果をスクリーンショットで共有
 
 ## 注意事項
-- Python 3.10+ 必須
-- Node.js 14+ 必須
+- Python 3.12+ 必須（rembg の要件）
+- Node.js 22.12+ 必須（Vite / Vitest の要件）
 - 日本語フォント必要（CJKフォント推奨）
 - **画像アップロード制限**: ベース画像1MB、オーバーレイ800KB（自動圧縮）
 - **ブラウザ対応**: Chrome/Firefox/Safari最新版推奨
@@ -149,7 +153,7 @@ SLACK_DEFAULT_CHANNEL=#tmp-hirsakam-icon-generator
 ### アーキテクチャ
 - **フロントエンド**: React HooksベースのシングルファイルSPA
 - **状態管理**: useStateでローカル状態管理、Reduxなし
-- **キャンバス**: HTML5 Canvas + Fabric.jsで描画機能
+- **キャンバス**: HTML5 Canvasで描画機能
 - **バックエンド**: FastAPI + Pillowで画像処理
 
 ### 重要な実装ポイント
