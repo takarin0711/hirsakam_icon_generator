@@ -428,11 +428,6 @@ function App() {
   // API背景透過処理（プレビュー用）
   const processBackgroundRemovalAPI = async (overlay, slotNumber) => {
     try {
-      // getApiBaseUrl 関数を実装
-      const getApiBaseUrl = () => {
-        const serverUrl = process.env.REACT_APP_SERVER_URL || window.location.protocol + '//' + window.location.hostname;
-        return `${serverUrl}:8000`;
-      };
       
       // 元画像をBlobに変換
       const response = await fetch(overlay.url);
@@ -1000,7 +995,7 @@ function App() {
   const openShareModal = (type, imageUrl = '') => {
     setShareType(type);
     setShowShareModal(true);
-    setShareChannel(process.env.SLACK_DEFAULT_CHANNEL || '#tmp-hirsakam-icon-generator');
+    setShareChannel(import.meta.env.SLACK_DEFAULT_CHANNEL || '#tmp-hirsakam-icon-generator');
     
     // 定型文メッセージを自動生成
     if (type === 'single' && gachaResult) {
@@ -1035,8 +1030,8 @@ N: ${nCount}枚`);
 
   const captureGachaScreenshot = async () => {
     try {
-      // dom-to-imageライブラリを使用してスクリーンショットを取得
-      const domtoimage = await import('dom-to-image');
+      // html-to-image（保守終了した dom-to-image の後継）でスクリーンショットを取得
+      const { toBlob } = await import('html-to-image');
       
       // ガチャモーダルの要素を取得
       const modalSelector = shareType === 'single' ? '.gacha-modal' : '.gacha-ten-modal';
@@ -1046,7 +1041,7 @@ N: ${nCount}枚`);
         throw new Error('ガチャモーダルが見つかりません');
       }
 
-      console.log('dom-to-imageでスクリーンショット取得開始...');
+      console.log('スクリーンショット取得開始...');
 
       // スクリーンショット撮影用に一時的にスタイルを変更
       const originalStyles = {
@@ -1078,12 +1073,12 @@ N: ${nCount}枚`);
           rect: rect
         });
 
-        // dom-to-imageを使用してスクリーンショットを取得
-        const blob = await domtoimage.toBlob(modalElement, {
-          bgcolor: '#ffffff',
-          width: modalElement.offsetWidth,  // スケールを元に戻す
+        const blob = await toBlob(modalElement, {
+          backgroundColor: '#ffffff',
+          width: modalElement.offsetWidth,
           height: modalElement.offsetHeight,
-          quality: 1.0  // 最高品質
+          // 既定では端末のピクセル比で出力されるため、従来どおり等倍に固定
+          pixelRatio: 1
         });
 
         // 元のスタイルを復元
@@ -1091,14 +1086,14 @@ N: ${nCount}枚`);
         modalElement.style.overflow = originalStyles.overflow;
         modalElement.style.height = originalStyles.height;
 
-        console.log('dom-to-imageスクリーンショット取得完了:', blob);
+        console.log('スクリーンショット取得完了:', blob);
         return blob;
       } catch (error) {
         // エラー時も元のスタイルを復元
         modalElement.style.maxHeight = originalStyles.maxHeight;
         modalElement.style.overflow = originalStyles.overflow;
         modalElement.style.height = originalStyles.height;
-        console.error('dom-to-imageエラー:', error);
+        console.error('html-to-imageエラー:', error);
         throw error;
       }
     } catch (error) {
@@ -1499,8 +1494,8 @@ N: ${nCount}枚`);
   // APIベースURLを環境に応じて動的に取得
   const getApiBaseUrl = () => {
     // 環境変数があればそれを使用（ポート8000を自動追加）
-    if (process.env.SERVER_URL) {
-      return `${process.env.SERVER_URL}:8000`;
+    if (import.meta.env.SERVER_URL) {
+      return `${import.meta.env.SERVER_URL}:8000`;
     }
     
     // 開発環境またはlocalhostの場合
