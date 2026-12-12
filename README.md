@@ -41,7 +41,7 @@ hirsakam_icon_generator/
 │   └── venv/                   # バックエンド用Python仮想環境
 ├── frontend/              # フロントエンド（React）
 │   ├── src/
-│   │   ├── App.js              # メインアプリケーション
+│   │   ├── App.jsx             # メインアプリケーション
 │   │   ├── App.css             # スタイルシート
 │   │   └── ...
 │   ├── public/
@@ -188,7 +188,7 @@ cd frontend && SERVER_URL="$SERVER_URL" npm start
 
 1. **仮想環境作成**
    ```bash
-   python3 -m venv venv
+   python3.13 -m venv venv
    source venv/bin/activate  # macOS/Linux
    # または
    venv\Scripts\activate     # Windows
@@ -222,8 +222,8 @@ cd frontend && npm start
 
 ## 📝 要件
 
-- **Python 3.10+**
-- **Node.js 14+**
+- **Python 3.12+**
+- **Node.js 22.12+**
 - **npm または yarn**
 - **インターネット接続**（絵文字画像ダウンロード・AI背景透過モデルダウンロード用）
 - **モダンブラウザ**（Chrome、Firefox、Safari、Edge）
@@ -293,7 +293,7 @@ cd frontend && npm start
 11. **Slack連携**:
    - **ガチャ結果共有**: 単発・10連ガチャ結果をSlackチャンネルに自動投稿
    - **生成画像共有**: 生成直後の画像をダウンロードボタン横の「📤 共有」ボタンから直接Slackに送信
-   - **高画質送信**: dom-to-imageライブラリによる高品質スクリーンショット（ガチャ）＋直接画像送信（生成画像）
+   - **高画質送信**: html-to-imageライブラリによる高品質スクリーンショット（ガチャ）＋直接画像送信（生成画像）
    - **投稿設定**: 投稿先チャンネルを自由に設定
    - **送信状況表示**: 成功・失敗をリアルタイムでフィードバック
    - **環境変数設定**: `env/.env`でSlack Webhook URLを設定
@@ -405,7 +405,7 @@ find /usr/share/fonts -name "*CJK*" -o -name "*Takao*" -o -name "*IPA*"
 ```bash
 # 仮想環境を再作成
 rm -rf venv
-python3 -m venv venv
+python3.13 -m venv venv
 source venv/bin/activate
 pip3 install -r backend/requirements.txt
 ```
